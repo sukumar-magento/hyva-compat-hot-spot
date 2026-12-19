@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <!-- Quick View page on Hyvä: no recently viewed widget -->
+    <body>
+        <referenceBlock name="recently_viewed_products.default_widget_pdp" remove="true"/>
+        <referenceBlock name="product_breadcrumbs" remove="true"/>
+    </body>
+</page>

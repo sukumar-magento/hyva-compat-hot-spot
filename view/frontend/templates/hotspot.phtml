@@ -1,0 +1,245 @@
+<?php
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ *
+ * Hyvä version of Mage2Expert_HotSpot::hotspot.phtml: same markup and classes, without RequireJS / jQuery.
+ * The vanilla script (web/js/hotspot.js, an ES module, so it runs once per page) reads the base widget config.
+ */
+
+/** @var \Mage2Expert\HotSpot\Block\HotSpot $block */
+/** @var \Magento\Framework\Escaper $escaper */
+
+$hotspot = $block->getHotspot();
+if (!$hotspot) {
+    return;
+}
+$uid = $block->getUid();
+$points = $block->getPoints();
+[$width, $height] = $block->getImageSize();
+$mobileUrl = $block->getMobileImageUrl();
+$allowedTags = ['b', 'strong', 'i', 'em', 'u', 'br', 'p', 'span', 'a', 'small'];
+$galleryLayer = (bool)$block->getData('gallery_layer');
+$scriptUrl = $block->getViewFileUrl('Mage2Expert_HyvaCompatHotSpot::js/hotspot.js');
+$bagPath = 'M7 7V6a5 5 0 0 1 10 0v1h3l1 15H3L4 7h3zm2 0h6V6a3 3 0 0 0-6 0v1zm-3 2-.8 11h13.6L18 9H6z';
+?>
+<div class="m2e-hotspot<?= $galleryLayer ? ' m2e-hotspot--gallery' : '' ?>
+            <?= $escaper->escapeHtmlAttr((string)$hotspot->getCssClass()) ?>"
+     id="<?= $escaper->escapeHtmlAttr($uid) ?>"
+     data-hotspot-id="<?= (int)$hotspot->getId() ?>"
+    <?php if ($galleryLayer): ?>
+     data-role="hotspot-gallery-layer"
+     data-image-file="<?= $escaper->escapeHtmlAttr((string)$hotspot->getProductImage()) ?>"
+     data-image-width="<?= (int)$width ?>"
+     data-image-height="<?= (int)$height ?>"
+    <?php endif; ?>
+     style="<?= $escaper->escapeHtmlAttr($block->getContainerStyle()) ?>"
+     data-m2e-hotspot="<?= $escaper->escapeHtmlAttr($block->getWidgetConfig()) ?>">
+    <div class="m2e-hotspot__stage">
+        <?php if (!$galleryLayer): ?>
+        <picture class="m2e-hotspot__picture">
+            <?php if ($mobileUrl): ?>
+                <source media="(max-width: 767px)" srcset="<?= $escaper->escapeUrl($mobileUrl) ?>"/>
+            <?php endif; ?>
+            <img class="m2e-hotspot__image"
+                 src="<?= $escaper->escapeUrl($block->getImageUrl()) ?>"
+                 alt="<?= $escaper->escapeHtmlAttr($block->getAltText()) ?>"
+                <?php if ($width && $height): ?>
+                 width="<?= (int)$width ?>" height="<?= (int)$height ?>"
+                <?php endif; ?>
+                 loading="lazy"/>
+        </picture>
+        <?php endif; ?>
+        <?php foreach ($points as $point): ?>
+            <?php
+            $tipId = $uid . '-tip-' . $point['number'];
+            /** @var \Magento\Catalog\Model\Product|null $product */
+            $product = $point['product'];
+            $hasTip = $point['tooltip'] !== 'none';
+            ?>
+            <div class="<?= $escaper->escapeHtmlAttr($point['classes']) ?>"
+                 style="<?= $escaper->escapeHtmlAttr($point['style']) ?>"
+                 data-role="hotspot-point"
+                 data-point-id="<?= (int)$point['id'] ?>"
+                 data-action="<?= $escaper->escapeHtmlAttr($point['action']) ?>"
+                 data-position="<?= $escaper->escapeHtmlAttr($point['tooltip_position']) ?>"
+                <?php if ($point['quickview_url']): ?>
+                 data-quickview-url="<?= $escaper->escapeUrl($point['quickview_url']) ?>"
+                <?php endif; ?>
+                <?php if ($point['product_url']): ?>
+                 data-product-url="<?= $escaper->escapeUrl($point['product_url']) ?>"
+                <?php endif; ?>
+                <?php if ($point['url']): ?>
+                 data-url="<?= $escaper->escapeUrl($point['url']) ?>"
+                 data-new-window="<?= $point['url_new_window'] ? '1' : '0' ?>"
+                <?php endif; ?>>
+                <span class="m2e-hotspot__pulse" aria-hidden="true"></span>
+                <button type="button" class="m2e-hotspot__dot"
+                        data-role="hotspot-dot"
+                        aria-label="<?= $escaper->escapeHtmlAttr($point['label']) ?>"
+                    <?php if ($hasTip): ?>
+                        aria-expanded="false" aria-controls="<?= $escaper->escapeHtmlAttr($tipId) ?>"
+                    <?php endif; ?>>
+                    <?php if ($point['icon_url']): ?>
+                        <img class="m2e-hotspot__icon-img" src="<?= $escaper->escapeUrl($point['icon_url']) ?>"
+                             alt="" aria-hidden="true"/>
+                    <?php elseif ($point['text'] !== ''): ?>
+                        <span class="m2e-hotspot__text"
+                              aria-hidden="true"><?= $escaper->escapeHtml($point['text']) ?></span>
+                    <?php elseif ($point['icon'] === 'bag'): ?>
+                        <svg class="m2e-hotspot__icon-svg" viewBox="0 0 24 24" width="1em" height="1em"
+                             aria-hidden="true" focusable="false"><path fill="currentColor"
+                             d="<?= $escaper->escapeHtmlAttr($bagPath) ?>"/></svg>
+                    <?php else: ?>
+                        <span class="m2e-hotspot__icon
+                                     m2e-hotspot__icon--<?= $escaper->escapeHtmlAttr($point['icon']) ?>"
+                              aria-hidden="true"></span>
+                    <?php endif; ?>
+                </button>
+                <?php if ($hasTip): ?>
+                    <div class="m2e-hotspot__tooltip" id="<?= $escaper->escapeHtmlAttr($tipId) ?>"
+                         data-role="hotspot-tooltip" aria-hidden="true">
+                        <div class="m2e-hotspot__tooltip-inner">
+                            <?php if ($point['tooltip'] === 'product' && $product): ?>
+                                <?php
+                                $fields = array_flip($point['fields']);
+                                $productUrl = $point['product_url'];
+                                $cardClass = isset($fields['image']) ? ' m2e-hotspot__card--image' : '';
+                                ?>
+                                <div class="m2e-hotspot__card<?= $escaper->escapeHtmlAttr($cardClass) ?>">
+                                    <?php if (isset($fields['image'])): ?>
+                                        <a class="m2e-hotspot__card-image"
+                                           href="<?= $escaper->escapeUrl($productUrl) ?>"
+                                           tabindex="-1" aria-hidden="true">
+                                            <img src="<?= $escaper->escapeUrl($block->getProductImageUrl($product)) ?>"
+                                                 alt="<?= $escaper->escapeHtmlAttr($product->getName()) ?>"
+                                                 loading="lazy"/>
+                                        </a>
+                                    <?php endif; ?>
+                                    <div class="m2e-hotspot__card-body">
+                                        <?php if ($point['tooltip_title'] !== ''): ?>
+                                            <div class="m2e-hotspot__card-title">
+                                                <?= $escaper->escapeHtml($point['tooltip_title']) ?>
+                                            </div>
+                                        <?php endif; ?>
+                                        <?php if (isset($fields['name'])): ?>
+                                            <a class="m2e-hotspot__card-name"
+                                               href="<?= $escaper->escapeUrl($productUrl) ?>">
+                                                <?= $escaper->escapeHtml($product->getName()) ?>
+                                            </a>
+                                        <?php endif; ?>
+                                        <?php if (isset($fields['sku'])): ?>
+                                            <div class="m2e-hotspot__card-sku">
+                                                <?= $escaper->escapeHtml(__('SKU')) ?>:
+                                                <?= $escaper->escapeHtml($product->getSku()) ?>
+                                            </div>
+                                        <?php endif; ?>
+                                        <?php if (isset($fields['rating'])): ?>
+                                            <?= /* @noEscape */ $block->getReviewsSummaryHtml($product, 'short') ?>
+                                        <?php endif; ?>
+                                        <?php if (isset($fields['price'])): ?>
+                                            <div class="m2e-hotspot__card-price">
+                                                <?= /* @noEscape */ $block->getPriceHtml($product) ?>
+                                            </div>
+                                        <?php endif; ?>
+                                        <?php if (isset($fields['short_description'])):
+                                            $short = $block->getShortDescription($product); ?>
+                                            <?php if ($short !== ''): ?>
+                                                <p class="m2e-hotspot__card-desc">
+                                                    <?= $escaper->escapeHtml($short) ?>
+                                                </p>
+                                            <?php endif; ?>
+                                        <?php endif; ?>
+                                        <?php if (!$product->isSaleable()): ?>
+                                            <div class="m2e-hotspot__card-stock">
+                                                <span><?= $escaper->escapeHtml(__('Out of stock')) ?></span>
+                                            </div>
+                                        <?php endif; ?>
+                                        <div class="m2e-hotspot__card-actions">
+                                            <?php if (isset($fields['add_to_cart']) && $product->isSaleable()): ?>
+                                                <?php if ($block->canAddDirect($product)):
+                                                    $post = $block->getAddToCartPostParams($product); ?>
+                                                    <form class="m2e-hotspot__tocart" data-role="tocart-form"
+                                                          method="post"
+                                                          action="<?= $escaper->escapeUrl($post['action']) ?>"
+                                                          data-product-sku="<?=
+                                                            $escaper->escapeHtmlAttr($product->getSku()) ?>">
+                                                        <input type="hidden" name="product"
+                                                               value="<?= (int)$post['product'] ?>"/>
+                                                        <input type="hidden" name="uenc"
+                                                               value="<?= $escaper->escapeHtmlAttr($post['uenc']) ?>"/>
+                                                        <input type="hidden" name="qty" value="1"/>
+                                                        <?= $block->getBlockHtml('formkey') ?>
+                                                        <button type="submit" class="btn btn-primary text-sm m2e-hotspot__tocart-btn"
+                                                                title="<?=
+                                                                    $escaper->escapeHtmlAttr(__('Add to Cart')) ?>">
+                                                            <span><?= $escaper->escapeHtml(__('Add to Cart')) ?></span>
+                                                        </button>
+                                                    </form>
+                                                <?php elseif ($point['quickview_url']): ?>
+                                                    <button type="button" class="btn btn-primary text-sm m2e-hotspot__options"
+                                                            data-role="hotspot-quickview">
+                                                        <span><?= $escaper->escapeHtml(__('Choose Options')) ?></span>
+                                                    </button>
+                                                <?php else: ?>
+                                                    <a class="btn btn-primary text-sm m2e-hotspot__options"
+                                                       href="<?= $escaper->escapeUrl($productUrl) ?>">
+                                                        <span><?= $escaper->escapeHtml(__('Choose Options')) ?></span>
+                                                    </a>
+                                                <?php endif; ?>
+                                            <?php endif; ?>
+                                            <?php if (isset($fields['quickview']) && $point['quickview_url']): ?>
+                                                <button type="button" class="btn btn-secondary text-sm m2e-hotspot__qv"
+                                                        data-role="hotspot-quickview">
+                                                    <span><?= $escaper->escapeHtml(__('Quick View')) ?></span>
+                                                </button>
+                                            <?php endif; ?>
+                                            <?php if (isset($fields['link'])): ?>
+                                                <a class="m2e-hotspot__card-link"
+                                                   href="<?= $escaper->escapeUrl($productUrl) ?>">
+                                                    <?= $escaper->escapeHtml(__('View Product')) ?>
+                                                </a>
+                                            <?php endif; ?>
+                                        </div>
+                                    </div>
+                                </div>
+                            <?php elseif ($point['tooltip'] === 'text'): ?>
+                                <div class="m2e-hotspot__text-tip">
+                                    <?php if ($point['tooltip_title'] !== ''): ?>
+                                        <strong class="m2e-hotspot__text-title">
+                                            <?= $escaper->escapeHtml($point['tooltip_title']) ?>
+                                        </strong>
+                                    <?php endif; ?>
+                                    <?php if ($point['tooltip_text'] !== ''): ?>
+                                        <div class="m2e-hotspot__text-body">
+                                            <?= /* @noEscape */ nl2br(
+                                                $escaper->escapeHtml($point['tooltip_text'], $allowedTags)
+                                            ) ?>
+                                        </div>
+                                    <?php endif; ?>
+                                    <?php if ($point['action'] === 'url'): ?>
+                                        <a class="m2e-hotspot__card-link"
+                                           href="<?= $escaper->escapeUrl($point['url']) ?>"
+                                            <?= $point['url_new_window'] ? 'target="_blank" rel="noopener"' : '' ?>>
+                                            <?= $escaper->escapeHtml(__('Learn more')) ?>
+                                        </a>
+                                    <?php elseif ($point['action'] === 'quickview'): ?>
+                                        <button type="button" class="btn btn-secondary text-sm m2e-hotspot__qv"
+                                                data-role="hotspot-quickview">
+                                            <span><?= $escaper->escapeHtml(__('Quick View')) ?></span>
+                                        </button>
+                                    <?php endif; ?>
+                                </div>
+                            <?php elseif ($point['tooltip'] === 'cms_block'): ?>
+                                <div class="m2e-hotspot__cms-tip"><?= /* @noEscape */ $point['tooltip_cms'] ?></div>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                <?php endif; ?>
+                <?php if ($point['action'] === 'cms_block'): ?>
+                    <template data-role="hotspot-cms"><?= /* @noEscape */ $point['cms_html'] ?></template>
+                <?php endif; ?>
+            </div>
+        <?php endforeach; ?>
+    </div>
+</div>
+<script type="module" src="<?= $escaper->escapeUrl($scriptUrl) ?>"></script>

@@ -1,0 +1,16 @@
+<?php
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ *
+ * Hyvä version of Mage2Expert_HotSpot::product/gallery-hotspots.phtml: the hotspot layers of the product
+ * gallery images, placed over the Hyvä gallery by web/js/hotspot.js (no RequireJS).
+ */
+
+/** @var \Mage2Expert\HotSpot\Block\Product\GalleryHotspots $block */
+/** @var \Magento\Framework\Escaper $escaper */
+?>
+<div class="m2e-hotspot-gallery" data-role="hotspot-gallery">
+    <?php foreach ($block->getLayers() as $html): ?>
+        <?= /* @noEscape */ $html ?>
+    <?php endforeach; ?>
+</div>

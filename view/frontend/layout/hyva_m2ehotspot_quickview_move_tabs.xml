@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <!-- Quick View, tabs next to the product info: Hyvä product sections -->
+    <body>
+        <move element="product.info.details" destination="product.info.main" before="m2e.hotspot.qv.fulllink"/>
+    </body>
+</page>

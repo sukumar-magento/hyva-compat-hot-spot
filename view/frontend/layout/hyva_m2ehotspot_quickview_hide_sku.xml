@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <!-- Quick View, "Show SKU" off (Hyvä prints the SKU inside product.info) -->
+    <body>
+        <attribute name="class" value="m2e-hs-qv-hide-sku"/>
+    </body>
+</page>
